@@ -58,3 +58,11 @@ Email needs `NOTIFY_EMAIL_PROVIDER_KEY` (a Resend API key) and `NOTIFY_TO_EMAIL`
 ## Supabase MCP in cloud sessions
 
 `.mcp.json` points Claude Code at the hosted Supabase MCP server for this project only (`project_ref` is not a secret). The access token is never committed: save a Supabase personal access token on the cloud environment as `SUPABASE_ACCESS_TOKEN` (or as a network secret for `mcp.supabase.com`), then start a new session. The server is not read-only, so it can apply migrations; add `&read_only=true` to the URL to prevent writes.
+
+## Home screen shortcuts and the Claude skill
+
+The home page has five buttons (Log an event, Get the feed, What do you have for me, Revise a draft, I heard something). Each opens a new Claude chat with the message prefilled; you still tap send, and it does not start voice mode. The message names the skill trigger phrase and also spells out the instructions, so it works if the skill does not fire. Messages live in `src/lib/shortcuts.ts`.
+
+Each button is a `claude://claude.ai/new?q=` link. A small script falls back to `https://claude.ai/new?q=` if the app does not take focus within 1.5 seconds, and "Copy message" is always available as the last resort. **Whether the iPhone app prefills a chat from these links is unverified: test it on your phone first.** To put the app on the home screen, open the site in Safari, then Share, then Add to Home Screen.
+
+`docs/claude-skill/SKILL.md` is the saved skill: trigger phrases, session flows, voice-call behavior, alias rules, and the writing voice. Zip the `claude-skill` folder and upload it in Claude's skills settings. Whether a saved skill fires on a voice call is unverified; the fallback is to paste the body of that file into a Claude project's instructions.

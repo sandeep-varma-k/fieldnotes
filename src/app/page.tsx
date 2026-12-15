@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { Nav } from "./nav";
+import { SHORTCUTS, claudeLinks } from "@/lib/shortcuts";
+import { ShortcutCard } from "./shortcut-card";
 
 const TABLES = [
   "entries", "aliases", "drafts", "draft_versions", "draft_entries",
@@ -29,6 +31,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       <Nav />
       <h1>Fieldnotes</h1>
       <p>Signed in as {user?.email}</p>
+      <h2>Open Claude</h2>
+      <p><small>Opens a new chat with the message filled in. You still tap send, and it does not start voice mode.</small></p>
+      <div style={{ display: "grid", gap: "0.75rem", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
+        {SHORTCUTS.map((sc) => <ShortcutCard key={sc.id} label={sc.label} hint={sc.hint} message={sc.message} {...claudeLinks(sc.message)} />)}
+      </div>
       <h2>LinkedIn</h2>
       {linkedin === "connected" && <p role="status">LinkedIn connected.</p>}
       {linkedin === "error" && <p role="alert">LinkedIn connection failed. Try again.</p>}
