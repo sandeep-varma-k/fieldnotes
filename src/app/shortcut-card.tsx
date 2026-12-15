@@ -37,14 +37,14 @@ export function ShortcutCard({ label, hint, message, deep, web }: { label: strin
   };
 
   return (
-    <div className="shortcut" style={{ border: "1px solid #ddd", borderRadius: 8, padding: "0.75rem", display: "grid", gap: "0.4rem" }}>
-      <a href={deep} onClick={onOpen} style={{ fontWeight: 600 }}>{label}</a>
-      <small>{hint}</small>
-      <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-        <a href={web} target="_blank" rel="noreferrer"><small>Open on web</small></a>
-        <button type="button" onClick={copy}><small>Copy message</small></button>
+    <div className="shortcut card card--shortcut">
+      <div className="card__title"><a href={deep} onClick={onOpen}>{label}</a></div>
+      <small className="muted">{hint}</small>
+      <div className="row">
+        <a href={web} target="_blank" rel="noreferrer" className="btn btn--sm">Open on web</a>
+        <button type="button" className="btn--sm" onClick={copy}>Copy message</button>
       </div>
-      {copied && <small role="status">Copied. Open Claude and paste.</small>}
+      {copied && <small role="status" className="msg msg--ok">Copied. Open Claude and paste.</small>}
     </div>
   );
 }

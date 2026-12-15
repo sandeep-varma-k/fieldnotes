@@ -29,35 +29,40 @@ export default async function DraftsPage() {
   const Preview = ({ d }: { d: Row }) => (
     <Link href={`/drafts/${d.id}`}>{d.body.slice(0, 140)}{d.body.length > 140 ? "…" : ""}</Link>
   );
-  const Meta = ({ d, extra }: { d: Row; extra?: string }) => (
-    <small>{LANE_LABELS[d.lane]} · v{d.current_version}{d.hot_take ? " · hot take" : ""}{extra ? ` · ${extra}` : ""}</small>
+  const Meta = ({ d, status, extra }: { d: Row; status: string; extra?: string }) => (
+    <div className="card__meta">
+      <span className={`badge badge--${status}`}>{status}</span>
+      <span className="badge badge--lane">{LANE_LABELS[d.lane]}</span>
+      <span>v{d.current_version}</span>
+      {d.hot_take && <span className="badge badge--hot">hot take</span>}
+      {extra && <span>{extra}</span>}
+    </div>
   );
-  const box = { borderBottom: "1px solid #ddd", padding: "0.75rem 0" } as const;
 
   return (
-    <main>
+    <main className="page">
       <Nav />
       <h1>Drafts</h1>
 
       <h2>Needs review ({review.length})</h2>
-      {!review.length && <p>Nothing waiting.</p>}
+      {!review.length && <p className="msg msg--info">Nothing waiting.</p>}
       {review.map((d) => (
-        <article key={d.id} style={box}>
-          <Meta d={d} /><p><Preview d={d} /></p>
-          <div style={{ display: "flex", gap: "1rem" }}>
+        <article key={d.id} className="card">
+          <Meta d={d} status="needs_review" /><p className="card__body"><Preview d={d} /></p>
+          <div className="row">
             <ApproveToggle id={d.id} checked={false} action={toggleApproval} />
             <HotTakeToggle id={d.id} checked={d.hot_take} action={toggleHotTake} />
-            <form action={discard}><input type="hidden" name="id" value={d.id} /><button type="submit">Discard</button></form>
+            <form action={discard}><input type="hidden" name="id" value={d.id} /><button type="submit" className="btn--danger">Discard</button></form>
           </div>
         </article>
       ))}
 
       {failed.length > 0 && <h2>Failed ({failed.length})</h2>}
       {failed.map((d) => (
-        <article key={d.id} style={box}>
-          <Meta d={d} /><p><Preview d={d} /></p>
-          <p role="alert"><small>{slotOf(d, "failed")?.error}</small></p>
-          <div style={{ display: "flex", gap: "1rem" }}>
+        <article key={d.id} className="card card--failed">
+          <Meta d={d} status="failed" /><p className="card__body"><Preview d={d} /></p>
+          <p role="alert" className="msg msg--error">{slotOf(d, "failed")?.error}</p>
+          <div className="row">
             <form action={reschedule}><input type="hidden" name="id" value={d.id} /><button type="submit">Reschedule</button></form>
             <ApproveToggle id={d.id} checked action={toggleApproval} />
           </div>
@@ -65,7 +70,7 @@ export default async function DraftsPage() {
       ))}
 
       <h2>Scheduled ({scheduled.length})</h2>
-      {!scheduled.length && <p>Nothing scheduled.</p>}
+      {!scheduled.length && <p className="msg msg--info">Nothing scheduled.</p>}
       <ScheduledList
         toggleApproval={toggleApproval}
         toggleHotTake={toggleHotTake}
@@ -85,11 +90,11 @@ export default async function DraftsPage() {
       />
 
       <h2>Published</h2>
-      {!published.length && <p>Nothing published yet.</p>}
+      {!published.length && <p className="msg msg--info">Nothing published yet.</p>}
       {published.map((d) => (
-        <article key={d.id} style={box}>
-          <Meta d={d} extra={slotOf(d, "published")?.published_at ? when(slotOf(d, "published")!.published_at!) : undefined} />
-          <p><Preview d={d} /></p>
+        <article key={d.id} className="card">
+          <Meta d={d} status="published" extra={slotOf(d, "published")?.published_at ? when(slotOf(d, "published")!.published_at!) : undefined} />
+          <p className="card__body"><Preview d={d} /></p>
         </article>
       ))}
     </main>

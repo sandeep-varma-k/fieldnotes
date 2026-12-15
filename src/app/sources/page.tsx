@@ -43,27 +43,32 @@ export default async function SourcesPage() {
   const db = await createClient();
   const { data: sources } = await db.from("sources").select("*").order("lane").order("name");
   return (
-    <main>
+    <main className="page">
       <Nav />
       <h1>Sources</h1>
-      <p><small>The daily job skips sources with no feed URL. Paste each feed URL and confirm it works.</small></p>
-      {!sources?.length && <form action={seed}><button type="submit">Add the starter sources</button></form>}
+      <p className="muted"><small>The daily job skips sources with no feed URL. Paste each feed URL and confirm it works.</small></p>
+      {!sources?.length && <form action={seed}><button type="submit" className="btn--primary">Add the starter sources</button></form>}
       {sources?.map((s) => (
-        <form key={s.id} action={update} style={{ display: "flex", gap: "0.5rem", alignItems: "center", padding: "0.4rem 0", flexWrap: "wrap" }}>
+        <form key={s.id} action={update} className="card card--source">
           <input type="hidden" name="id" value={s.id} />
-          <span style={{ minWidth: 220 }}>{s.name} <small>({LANE_LABELS[s.lane as Lane]})</small></span>
-          <input name="url" defaultValue={s.url ?? ""} placeholder="Feed URL" style={{ flex: 1, minWidth: 200 }} />
-          <label><input type="checkbox" name="active" defaultChecked={s.active} /> active</label>
-          <button type="submit">Save</button>
-          <button formAction={remove} type="submit">Delete</button>
+          <div>
+            <div className="card__title">{s.name}</div>
+            <span className="badge badge--lane">{LANE_LABELS[s.lane as Lane]}</span>
+          </div>
+          <input name="url" defaultValue={s.url ?? ""} placeholder="Feed URL" aria-label={`Feed URL for ${s.name}`} />
+          <label className="check"><input type="checkbox" name="active" defaultChecked={s.active} /> Active</label>
+          <div className="row">
+            <button type="submit" className="btn--primary">Save</button>
+            <button formAction={remove} type="submit" className="btn--danger">Delete</button>
+          </div>
         </form>
       ))}
       <h2>Add a source</h2>
-      <form action={add} style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-        <input name="name" placeholder="Name" required />
-        <input name="url" placeholder="Feed URL" />
-        <select name="lane">{LANES.map((l) => <option key={l} value={l}>{LANE_LABELS[l]}</option>)}</select>
-        <button type="submit">Add</button>
+      <form action={add} className="card form-stack">
+        <input name="name" placeholder="Name" aria-label="Name" required />
+        <input name="url" placeholder="Feed URL" aria-label="Feed URL" />
+        <select name="lane" aria-label="Lane">{LANES.map((l) => <option key={l} value={l}>{LANE_LABELS[l]}</option>)}</select>
+        <button type="submit" className="btn--primary">Add</button>
       </form>
     </main>
   );

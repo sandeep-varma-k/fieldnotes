@@ -23,7 +23,7 @@ export function ScheduledList({ items, toggleApproval, toggleHotTake, swap }: { 
 
   return (
     <div aria-busy={pending}>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="msg msg--error">{error}</p>}
       {items.map((d, i) => {
         const movable = !!d.slotId && !d.locked;
         const prev = items[i - 1], next = items[i + 1];
@@ -35,15 +35,19 @@ export function ScheduledList({ items, toggleApproval, toggleHotTake, swap }: { 
             onDragOver={(e) => movable && dragging && e.preventDefault()}
             onDrop={(e) => { e.preventDefault(); if (dragging && d.slotId && dragging !== d.slotId) doSwap(dragging, d.slotId); setDragging(null); }}
             onDragEnd={() => setDragging(null)}
-            style={{ borderBottom: "1px solid #ddd", padding: "0.75rem 0", cursor: movable ? "grab" : "default", opacity: dragging === d.slotId ? 0.5 : 1 }}
+            className={`card${movable ? " card--drag" : ""}${dragging === d.slotId ? " card--dragging" : ""}`}
           >
-            <small>{d.meta} · <strong>{d.when}</strong></small>
-            <p><Link href={`/drafts/${d.draftId}`}>{d.preview}</Link></p>
-            <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
+            <div className="card__meta">
+              <span className="badge badge--scheduled">scheduled</span>
+              <span>{d.meta}</span>
+              <strong>{d.when}</strong>
+            </div>
+            <p className="card__body"><Link href={`/drafts/${d.draftId}`}>{d.preview}</Link></p>
+            <div className="row">
               <ApproveToggle id={d.draftId} checked action={toggleApproval} disabled={d.locked} />
               <HotTakeToggle id={d.draftId} checked={d.hotTake} action={toggleHotTake} />
-              <button type="button" disabled={!movable || !prev?.slotId || prev.locked || pending} onClick={() => doSwap(d.slotId!, prev!.slotId!)}>Move up</button>
-              <button type="button" disabled={!movable || !next?.slotId || next.locked || pending} onClick={() => doSwap(d.slotId!, next!.slotId!)}>Move down</button>
+              <button type="button" className="btn--sm" disabled={!movable || !prev?.slotId || prev.locked || pending} onClick={() => doSwap(d.slotId!, prev!.slotId!)}>Move up</button>
+              <button type="button" className="btn--sm" disabled={!movable || !next?.slotId || next.locked || pending} onClick={() => doSwap(d.slotId!, next!.slotId!)}>Move down</button>
             </div>
           </article>
         );

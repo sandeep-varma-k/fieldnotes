@@ -5,7 +5,7 @@ export function ApproveToggle({ id, checked, action, disabled }: { id: string; c
     <form action={action}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="to" value={checked ? "unapprove" : "approve"} />
-      <label>
+      <label className="check">
         <input type="checkbox" defaultChecked={checked} disabled={disabled} onChange={(e) => e.currentTarget.form?.requestSubmit()} /> Approve
       </label>
     </form>

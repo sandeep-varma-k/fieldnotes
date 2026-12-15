@@ -15,13 +15,13 @@ async function signIn(formData: FormData) {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   return (
-    <main>
+    <main className="page page--narrow">
       <h1>Fieldnotes</h1>
-      <form action={signIn} style={{ display: "grid", gap: "0.75rem" }}>
-        <input name="email" type="email" placeholder="Email" required autoComplete="username" />
-        <input name="password" type="password" placeholder="Password" required autoComplete="current-password" />
-        <button type="submit">Sign in</button>
-        {error && <p role="alert">Sign-in failed. Check your email and password.</p>}
+      <form action={signIn} className="form-stack">
+        <input name="email" type="email" placeholder="Email" aria-label="Email" required autoComplete="username" />
+        <input name="password" type="password" placeholder="Password" aria-label="Password" required autoComplete="current-password" />
+        <button type="submit" className="btn--primary">Sign in</button>
+        {error && <p role="alert" className="msg msg--error">Sign-in failed. Check your email and password.</p>}
       </form>
     </main>
   );

@@ -19,30 +19,32 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
   ]);
 
   return (
-    <main>
+    <main className="page">
       <Nav />
       <h1>Draft</h1>
-      <p>
-        <small>
-          {draft.status} · {LANE_LABELS[draft.lane as Lane]} · v{draft.current_version}
-          {draft.hot_take ? " · hot take" : ""}
-          {draft.source_url ? ` · ${draft.source_url}` : ""}
-        </small>
-      </p>
-      <p style={{ whiteSpace: "pre-wrap" }}>{draft.body}</p>
+      <div className="card">
+        <div className="card__meta">
+          <span className={`badge badge--${draft.status}`}>{draft.status}</span>
+          <span className="badge badge--lane">{LANE_LABELS[draft.lane as Lane]}</span>
+          <span>v{draft.current_version}</span>
+          {draft.hot_take && <span className="badge badge--hot">hot take</span>}
+          {draft.source_url && <span>{draft.source_url}</span>}
+        </div>
+        <p className="pre card__body">{draft.body}</p>
+      </div>
 
       {draft.status === "needs_review" && (
-        <div style={{ display: "flex", gap: "1rem" }}>
+        <div className="row">
           <ApproveToggle id={draft.id} checked={false} action={toggleApproval} />
-          <form action={discard}><input type="hidden" name="id" value={draft.id} /><button type="submit">Discard</button></form>
+          <form action={discard}><input type="hidden" name="id" value={draft.id} /><button type="submit" className="btn--danger">Discard</button></form>
         </div>
       )}
       {draft.status === "scheduled" && <ApproveToggle id={draft.id} checked action={toggleApproval} />}
       {(draft.status === "needs_review" || draft.status === "scheduled") && <HotTakeToggle id={draft.id} checked={draft.hot_take} action={toggleHotTake} />}
 
       <h2>Entries used</h2>
-      {!links?.length && <p>None linked.</p>}
-      <ul>
+      {!links?.length && <p className="msg msg--info">None linked.</p>}
+      <ul className="entry-list">
         {links?.map((l, i) => {
           const e = (Array.isArray(l.entries) ? l.entries[0] : l.entries) as { raw_text: string; entry_date: string } | null;
           return <li key={i}>weight {Number(l.weight).toFixed(2)} · {e?.entry_date}: {e?.raw_text.slice(0, 120)}</li>;
@@ -53,7 +55,7 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
       {versions?.map((v) => (
         <details key={v.version}>
           <summary>v{v.version} · {new Date(v.created_at).toLocaleString()}</summary>
-          <p style={{ whiteSpace: "pre-wrap" }}>{v.body}</p>
+          <p className="pre">{v.body}</p>
         </details>
       ))}
     </main>
