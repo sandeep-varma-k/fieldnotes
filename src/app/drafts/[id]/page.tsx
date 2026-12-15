@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LANE_LABELS, type Lane } from "@/lib/lanes";
 import { Nav } from "../../nav";
+import { ApproveToggle } from "../approve-toggle";
+import { discard, toggleApproval } from "../actions";
 
 export default async function DraftPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -27,6 +29,14 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
         </small>
       </p>
       <p style={{ whiteSpace: "pre-wrap" }}>{draft.body}</p>
+
+      {draft.status === "needs_review" && (
+        <div style={{ display: "flex", gap: "1rem" }}>
+          <ApproveToggle id={draft.id} checked={false} action={toggleApproval} />
+          <form action={discard}><input type="hidden" name="id" value={draft.id} /><button type="submit">Discard</button></form>
+        </div>
+      )}
+      {draft.status === "scheduled" && <ApproveToggle id={draft.id} checked action={toggleApproval} />}
 
       <h2>Entries used</h2>
       {!links?.length && <p>None linked.</p>}

@@ -35,4 +35,29 @@ export const env = {
   get anthropicModel() {
     return process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
   },
+  get linkedinClientId() {
+    return required("LINKEDIN_CLIENT_ID", process.env.LINKEDIN_CLIENT_ID);
+  },
+  get linkedinClientSecret() {
+    return required("LINKEDIN_CLIENT_SECRET", process.env.LINKEDIN_CLIENT_SECRET);
+  },
+  get linkedinRedirectUri() {
+    return required("LINKEDIN_REDIRECT_URI", process.env.LINKEDIN_REDIRECT_URI);
+  },
+  get linkedinApiVersion() {
+    return process.env.LINKEDIN_API_VERSION || "202611";
+  },
+  get tokenEncryptionKey() {
+    return required("TOKEN_ENCRYPTION_KEY", process.env.TOKEN_ENCRYPTION_KEY);
+  },
+  // Optional until Phase 5: without them, owner notifications are skipped.
+  get notifyProviderKey() {
+    return process.env.NOTIFY_EMAIL_PROVIDER_KEY;
+  },
+  get notifyToEmail() {
+    return process.env.NOTIFY_TO_EMAIL;
+  },
+  get notifyFromEmail() {
+    return process.env.NOTIFY_FROM_EMAIL || "Fieldnotes <onboarding@resend.dev>";
+  },
 };
