@@ -6,6 +6,8 @@ export function Nav() {
       <Link href="/">Home</Link>
       <Link href="/entries">Entries</Link>
       <Link href="/drafts">Drafts</Link>
+      <Link href="/digest">Digest</Link>
+      <Link href="/sources">Sources</Link>
       <Link href="/aliases">Aliases</Link>
     </nav>
   );

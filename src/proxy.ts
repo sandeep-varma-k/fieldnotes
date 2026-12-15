@@ -5,7 +5,7 @@ import { env } from "@/lib/env";
 // Routes that authenticate themselves (secret headers) rather than by owner session.
 const PUBLIC_PREFIXES = ["/login", "/api/mcp", "/api/cron"];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(env.supabaseUrl, env.supabaseAnonKey, {

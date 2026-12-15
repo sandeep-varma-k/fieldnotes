@@ -1,6 +1,6 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
+import { secretsMatch } from "@/lib/secret";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getOwnerId } from "@/lib/owner";
 import { handleRpc } from "@/lib/mcp/rpc";
@@ -8,12 +8,10 @@ import { handleRpc } from "@/lib/mcp/rpc";
 export const dynamic = "force-dynamic";
 
 function authorized(req: NextRequest): boolean {
-  const expected = Buffer.from(env.mcpServerSecret);
   const header = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? req.headers.get("x-mcp-secret");
   // Query param is accepted because some connector UIs only take a URL. It can appear in access logs.
   const given = header ?? req.nextUrl.searchParams.get("key") ?? "";
-  const a = Buffer.from(given);
-  return a.length === expected.length && timingSafeEqual(a, expected);
+  return secretsMatch(given, env.mcpServerSecret);
 }
 
 export async function POST(req: NextRequest) {

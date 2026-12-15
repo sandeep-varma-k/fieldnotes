@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ALIAS_TYPES, LANES, LANE_LABELS, type AliasType, type Lane } from "@/lib/lanes";
 import { assertNoLeaks, resolveAlias } from "@/lib/aliases";
 import { usageFor, usageOf } from "@/lib/usage";
+import { weeklyDigest } from "@/lib/digest";
 
 export type Ctx = { db: SupabaseClient; userId: string };
 type Args = Record<string, unknown>;
@@ -104,7 +105,7 @@ export const TOOLS: Tool[] = [
     run: async (ctx) => {
       const [queue, digest, entries, sugg] = await Promise.all([
         queueSummary(ctx),
-        digestItems(ctx),
+        weeklyDigest(ctx.db, ctx.userId),
         lowUsageEntries(ctx, 5),
         ctx.db.from("topic_suggestions").select("id, entry_ids, digest_item_id, lane, angle").eq("user_id", ctx.userId).eq("state", "new").order("created_at", { ascending: false }).limit(2),
       ]);
@@ -120,9 +121,12 @@ export const TOOLS: Tool[] = [
   },
   {
     name: "get_digest",
-    description: "Current digest items (this week's feed and owner-supplied topics) with lane and relevance score. Optionally filter by lane.",
+    description: "Current digest items (this week's feed and owner-supplied topics) with lane and relevance score. With no lane, returns the weekly digest: up to nine items split by lane weight and shifted toward breaking news. With a lane, returns that lane's top items.",
     inputSchema: { type: "object", properties: { lane: laneSchema } },
-    run: async (ctx, a) => ({ items: await digestItems(ctx, lane(a, false), 30) }),
+    run: async (ctx, a) => {
+      const l = lane(a, false);
+      return { items: l ? await digestItems(ctx, l, 30) : await weeklyDigest(ctx.db, ctx.userId) };
+    },
   },
   {
     name: "search_entries",

@@ -26,4 +26,13 @@ export const env = {
   get mcpServerSecret() {
     return required("MCP_SERVER_SECRET", process.env.MCP_SERVER_SECRET);
   },
+  get cronSecret() {
+    return required("CRON_SECRET", process.env.CRON_SECRET);
+  },
+  get anthropicApiKey() {
+    return required("ANTHROPIC_API_KEY", process.env.ANTHROPIC_API_KEY);
+  },
+  get anthropicModel() {
+    return process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
+  },
 };
