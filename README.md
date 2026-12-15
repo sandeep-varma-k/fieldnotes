@@ -4,7 +4,7 @@ Private journal and idea bank with LinkedIn as its first output. See the build s
 
 ## Status
 
-Phase 1 (foundation): Next.js app, Supabase schema with row-level security, owner login, `.env.example`.
+Phase 1 (foundation) and Phase 2 (bank, aliases, usage weights, MCP connector at `/api/mcp`, read-only entries/drafts/aliases pages).
 
 ## Setup
 
@@ -14,3 +14,7 @@ Phase 1 (foundation): Next.js app, Supabase schema with row-level security, owne
 4. `npm install && npm run dev`, then sign in at `/login`. The home page lists each table with its row count as a check.
 
 Missing required environment variables raise a clear error naming the variable. Secrets are never committed.
+
+## Connecting Claude (Phase 2)
+
+Set `MCP_SERVER_SECRET`, deploy, then add a custom connector in Claude pointing at `https://<APP_BASE_URL>/api/mcp?key=<MCP_SERVER_SECRET>` (a `Authorization: Bearer` header also works). The query-string key can show up in access logs, so use a long random value and rotate it if it leaks. The connector acts as the single owner (the first user with a settings row) and has no approve or publish actions.

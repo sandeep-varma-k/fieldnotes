@@ -23,4 +23,7 @@ export const env = {
   get appBaseUrl() {
     return required("APP_BASE_URL", process.env.APP_BASE_URL);
   },
+  get mcpServerSecret() {
+    return required("MCP_SERVER_SECRET", process.env.MCP_SERVER_SECRET);
+  },
 };

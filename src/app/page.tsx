@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { Nav } from "./nav";
 
 const TABLES = [
   "entries", "aliases", "drafts", "draft_versions", "draft_entries",
@@ -19,6 +20,7 @@ export default async function Home() {
 
   return (
     <main>
+      <Nav />
       <h1>Fieldnotes</h1>
       <p>Signed in as {user?.email}</p>
       <h2>Tables</h2>
