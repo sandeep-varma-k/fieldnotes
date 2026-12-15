@@ -54,3 +54,7 @@ Email needs `NOTIFY_EMAIL_PROVIDER_KEY` (a Resend API key) and `NOTIFY_TO_EMAIL`
 **Settings** (`/settings`) edits lane weights, time zone, posts per week, days between posts, weekday and holiday rules, the two posting windows, the nudge threshold and the entry weight cap.
 
 **Reschedule:** on **Drafts**, drag a scheduled post onto another to swap their times, or use Move up and Move down (works on touch). **Hot take:** the checkbox on a draft makes it take the next open slot; on an already scheduled draft it moves up if an earlier slot is open.
+
+## Supabase MCP in cloud sessions
+
+`.mcp.json` points Claude Code at the hosted Supabase MCP server for this project only (`project_ref` is not a secret). The access token is never committed: save a Supabase personal access token on the cloud environment as `SUPABASE_ACCESS_TOKEN` (or as a network secret for `mcp.supabase.com`), then start a new session. The server is not read-only, so it can apply migrations; add `&read_only=true` to the URL to prevent writes.

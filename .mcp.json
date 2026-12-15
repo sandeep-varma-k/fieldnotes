@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "fieldnotes-supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=ooyfgkqykrtpdctvkczy",
+      "headers": {
+        "Authorization": "Bearer ${SUPABASE_ACCESS_TOKEN:-set-in-environment}"
+      }
+    }
+  }
+}
