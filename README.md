@@ -8,10 +8,10 @@ Phase 1 (foundation), Phase 2 (bank, aliases, usage weights, MCP connector at `/
 
 ## Setup
 
-1. Create a new Supabase project. In Auth settings, **disable new signups**, then create the single owner user (Auth > Users).
+1. Create a new Supabase project. In Auth settings, keep **Allow new users to sign up** and the **Email** provider on. Then in Auth > URL Configuration set the Site URL to your `APP_BASE_URL` and add `<APP_BASE_URL>/auth/confirm` (and `http://localhost:3050/auth/confirm` for local dev) to the Redirect URLs. For the email code, edit the **Magic Link** template (Auth > Emails) to include `{{ .Token }}` next to the link. Supabase's built-in mailer is heavily rate limited, so set up custom SMTP for real use.
 2. Apply `supabase/migrations/0001_init.sql` (SQL editor or `supabase db push`).
 3. `cp .env.example .env.local` and fill in the Phase 1 values.
-4. `npm install && npm run dev`, then sign in at `/login`. The home page lists each table with its row count as a check.
+4. `npm install && npm run dev`, then at `/login` create an account, sign in with a password, or use **Email code** (a magic link plus a 6-digit code). The home page lists each table with its row count as a check.
 
 Missing required environment variables raise a clear error naming the variable. Secrets are never committed.
 
@@ -66,3 +66,6 @@ The home page has five buttons (Log an event, Get the feed, What do you have for
 Each button is a `claude://claude.ai/new?q=` link. A small script falls back to `https://claude.ai/new?q=` if the app does not take focus within 1.5 seconds, and "Copy message" is always available as the last resort. **Whether the iPhone app prefills a chat from these links is unverified: test it on your phone first.** To put the app on the home screen, open the site in Safari, then Share, then Add to Home Screen.
 
 `docs/claude-skill/SKILL.md` is the saved skill: trigger phrases, session flows, voice-call behavior, alias rules, and the writing voice. Zip the `claude-skill` folder and upload it in Claude's skills settings. Whether a saved skill fires on a voice call is unverified; the fallback is to paste the body of that file into a Claude project's instructions.
+
+
+The MCP connector and cron jobs act as the first user created (the earliest settings row), so make the account you want to own the data first. Other accounts get their own isolated data through RLS but are not served by those routes. To close sign-ups again, turn off new signups in Supabase Auth.
