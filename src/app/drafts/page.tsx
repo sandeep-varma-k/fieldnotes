@@ -3,15 +3,17 @@ import { createClient } from "@/lib/supabase/server";
 import { LANE_LABELS, type Lane } from "@/lib/lanes";
 import { Nav } from "../nav";
 import { ApproveToggle } from "./approve-toggle";
-import { discard, reschedule, toggleApproval } from "./actions";
+import { HotTakeToggle } from "./hot-take-toggle";
+import { ScheduledList } from "./scheduled-list";
+import { discard, reschedule, swap, toggleApproval, toggleHotTake } from "./actions";
 
-type Slot = { scheduled_at: string; publish_status: string; error: string | null; published_at: string | null };
+type Slot = { id: string; scheduled_at: string; publish_status: string; error: string | null; published_at: string | null };
 type Row = { id: string; body: string; lane: Lane; status: string; hot_take: boolean; current_version: number; queue_slots: Slot[] };
 
 export default async function DraftsPage() {
   const db = await createClient();
   const [{ data }, { data: s }] = await Promise.all([
-    db.from("drafts").select("*, queue_slots(scheduled_at, publish_status, error, published_at)").neq("status", "discarded").order("created_at", { ascending: false }).limit(200),
+    db.from("drafts").select("*, queue_slots(id, scheduled_at, publish_status, error, published_at)").neq("status", "discarded").order("created_at", { ascending: false }).limit(200),
     db.from("settings").select("timezone").single(),
   ]);
   const tz = s?.timezone ?? "America/New_York";
@@ -44,6 +46,7 @@ export default async function DraftsPage() {
           <Meta d={d} /><p><Preview d={d} /></p>
           <div style={{ display: "flex", gap: "1rem" }}>
             <ApproveToggle id={d.id} checked={false} action={toggleApproval} />
+            <HotTakeToggle id={d.id} checked={d.hot_take} action={toggleHotTake} />
             <form action={discard}><input type="hidden" name="id" value={d.id} /><button type="submit">Discard</button></form>
           </div>
         </article>
@@ -63,13 +66,23 @@ export default async function DraftsPage() {
 
       <h2>Scheduled ({scheduled.length})</h2>
       {!scheduled.length && <p>Nothing scheduled.</p>}
-      {scheduled.map((d) => (
-        <article key={d.id} style={box}>
-          <Meta d={d} extra={(() => { const q = slotOf(d, "pending") ?? slotOf(d, "publishing"); return q ? when(q.scheduled_at) : undefined; })()} />
-          <p><Preview d={d} /></p>
-          <ApproveToggle id={d.id} checked action={toggleApproval} disabled={!!slotOf(d, "publishing")} />
-        </article>
-      ))}
+      <ScheduledList
+        toggleApproval={toggleApproval}
+        toggleHotTake={toggleHotTake}
+        swap={swap}
+        items={scheduled.map((d) => {
+          const q = slotOf(d, "pending") ?? slotOf(d, "publishing");
+          return {
+            draftId: d.id,
+            slotId: q?.id ?? null,
+            preview: d.body.slice(0, 140) + (d.body.length > 140 ? "…" : ""),
+            meta: `${LANE_LABELS[d.lane]} · v${d.current_version}`,
+            when: q ? when(q.scheduled_at) : "no slot",
+            hotTake: d.hot_take,
+            locked: !!slotOf(d, "publishing"),
+          };
+        })}
+      />
 
       <h2>Published</h2>
       {!published.length && <p>Nothing published yet.</p>}

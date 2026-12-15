@@ -3,7 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { LANE_LABELS, type Lane } from "@/lib/lanes";
 import { Nav } from "../../nav";
 import { ApproveToggle } from "../approve-toggle";
-import { discard, toggleApproval } from "../actions";
+import { HotTakeToggle } from "../hot-take-toggle";
+import { discard, toggleApproval, toggleHotTake } from "../actions";
 
 export default async function DraftPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -37,6 +38,7 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
         </div>
       )}
       {draft.status === "scheduled" && <ApproveToggle id={draft.id} checked action={toggleApproval} />}
+      {(draft.status === "needs_review" || draft.status === "scheduled") && <HotTakeToggle id={draft.id} checked={draft.hot_take} action={toggleHotTake} />}
 
       <h2>Entries used</h2>
       {!links?.length && <p>None linked.</p>}

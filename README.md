@@ -4,7 +4,7 @@ Private journal and idea bank with LinkedIn as its first output. See the build s
 
 ## Status
 
-Phase 1 (foundation), Phase 2 (bank, aliases, usage weights, MCP connector at `/api/mcp`, read-only entries/drafts/aliases pages), Phase 3 (sources, daily feed job with AI tagging, weekly digest), Phase 4 (review backlog, approval checkbox, slot scheduling, LinkedIn connect and publish cron).
+Phase 1 (foundation), Phase 2 (bank, aliases, usage weights, MCP connector at `/api/mcp`, read-only entries/drafts/aliases pages), Phase 3 (sources, daily feed job with AI tagging, weekly digest), Phase 4 (review backlog, approval checkbox, slot scheduling, LinkedIn connect and publish cron), Phase 5 (nightly suggestions, email nudge, token check, settings screen, drag to reschedule, hot-take flag).
 
 ## Setup
 
@@ -36,3 +36,21 @@ Set `MCP_SERVER_SECRET`, deploy, then add a custom connector in Claude pointing 
 - In cronjob.org, call `POST /api/cron/publish` every 15 minutes with the `x-cron-secret` header. It does one query and exits when nothing is due.
 - Failures are recorded on the slot and shown under **Failed** with a Reschedule button. Only 429 and 5xx responses are retried, once, after 15 minutes. Anything where a post may already exist is never retried. Owner emails go through Resend when `NOTIFY_EMAIL_PROVIDER_KEY` and `NOTIFY_TO_EMAIL` are set; otherwise failures are visible in the app only.
 - `LINKEDIN_API_VERSION` (default `202611`) is sent as the `Linkedin-Version` header. This and the token lifetime are unverified: test with one real post and a throwaway draft first.
+
+## Nudge and polish (Phase 5)
+
+Apply `supabase/migrations/0003_notifications.sql`. In cronjob.org, create one job per route below. Each is `POST https://<APP_BASE_URL>/api/cron/<route>` with the header `x-cron-secret: <CRON_SECRET>`.
+
+| Route | Frequency | Does |
+| --- | --- | --- |
+| `publish` | Every 15 minutes | Publishes due approved posts |
+| `feed` | Daily | Fetches sources, tags and scores items |
+| `suggest` | Daily, after `feed` | Pairs low-usage entries with this week's digest items; keeps up to five unused suggestions and replaces unused ones older than a week |
+| `nudge` | Daily, morning | When scheduled posts are below the threshold, emails one or two suggested topics; at most one per local day |
+| `token-check` | Daily | Emails when the LinkedIn token expires within 7 days (or already has); at most one per local day |
+
+Email needs `NOTIFY_EMAIL_PROVIDER_KEY` (a Resend API key) and `NOTIFY_TO_EMAIL`; `NOTIFY_FROM_EMAIL` is optional. Without them, the nudge and warnings report `sent: false` and nothing is emailed.
+
+**Settings** (`/settings`) edits lane weights, time zone, posts per week, days between posts, weekday and holiday rules, the two posting windows, the nudge threshold and the entry weight cap.
+
+**Reschedule:** on **Drafts**, drag a scheduled post onto another to swap their times, or use Move up and Move down (works on touch). **Hot take:** the checkbox on a draft makes it take the next open slot; on an already scheduled draft it moves up if an earlier slot is open.

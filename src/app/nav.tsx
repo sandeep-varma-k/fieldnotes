@@ -9,6 +9,7 @@ export function Nav() {
       <Link href="/digest">Digest</Link>
       <Link href="/sources">Sources</Link>
       <Link href="/aliases">Aliases</Link>
+      <Link href="/settings">Settings</Link>
     </nav>
   );
 }

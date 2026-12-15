@@ -3,6 +3,7 @@ import { ALIAS_TYPES, LANES, LANE_LABELS, type AliasType, type Lane } from "@/li
 import { assertNoLeaks, resolveAlias } from "@/lib/aliases";
 import { usageFor, usageOf } from "@/lib/usage";
 import { weeklyDigest } from "@/lib/digest";
+import { lowUsageEntries } from "@/lib/entries";
 
 export type Ctx = { db: SupabaseClient; userId: string };
 type Args = Record<string, unknown>;
@@ -78,24 +79,6 @@ async function digestItems(ctx: Ctx, laneFilter?: Lane, limit = 9) {
   return data ?? [];
 }
 
-async function lowUsageEntries(ctx: Ctx, limit: number) {
-  const cap = (await settingsRow(ctx)).weight_cap;
-  const { data, error } = await ctx.db
-    .from("entries")
-    .select("id, raw_text, lane, tags, suggested_use, entry_date")
-    .eq("user_id", ctx.userId)
-    .eq("status", "active")
-    .order("created_at", { ascending: false })
-    .limit(200);
-  ok(error, "entries");
-  const usage = await usageFor(ctx.db, ctx.userId, (data ?? []).map((e) => e.id));
-  return (data ?? [])
-    .map((e) => ({ ...e, ...usageOf(usage, e.id) }))
-    .filter((e) => e.published_weight < cap)
-    .sort((a, b) => a.published_weight + a.draft_weight - (b.published_weight + b.draft_weight))
-    .slice(0, limit);
-}
-
 export const TOOLS: Tool[] = [
   {
     name: "get_session_brief",
@@ -106,7 +89,7 @@ export const TOOLS: Tool[] = [
       const [queue, digest, entries, sugg] = await Promise.all([
         queueSummary(ctx),
         weeklyDigest(ctx.db, ctx.userId),
-        lowUsageEntries(ctx, 5),
+        lowUsageEntries(ctx.db, ctx.userId, 5),
         ctx.db.from("topic_suggestions").select("id, entry_ids, digest_item_id, lane, angle").eq("user_id", ctx.userId).eq("state", "new").order("created_at", { ascending: false }).limit(2),
       ]);
       ok(sugg.error, "suggestions");

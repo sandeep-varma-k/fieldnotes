@@ -1,4 +1,4 @@
-import { env } from "@/lib/env";
+import { callClaude } from "./anthropic";
 import { LANES, type Lane } from "./lanes";
 
 export type RankInput = { id: string; title: string; summary: string; sourceLane: Lane };
@@ -29,13 +29,5 @@ export function parseRanking(raw: string): Map<string, Ranked> {
 export async function rankItems(items: RankInput[]): Promise<Map<string, Ranked>> {
   if (items.length === 0) return new Map();
   const payload = items.map((i) => ({ id: i.id, source_lane: i.sourceLane, title: i.title, summary: i.summary.slice(0, 300) }));
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    signal: AbortSignal.timeout(45_000),
-    headers: { "x-api-key": env.anthropicApiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: env.anthropicModel, max_tokens: 4000, system: SYSTEM, messages: [{ role: "user", content: JSON.stringify(payload) }] }),
-  });
-  if (!res.ok) throw new Error(`Anthropic API ${res.status}`);
-  const json = (await res.json()) as { content?: { type: string; text?: string }[] };
-  return parseRanking(json.content?.filter((c) => c.type === "text").map((c) => c.text).join("") ?? "");
+  return parseRanking(await callClaude(SYSTEM, JSON.stringify(payload)));
 }
