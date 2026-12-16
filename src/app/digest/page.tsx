@@ -2,7 +2,6 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { weeklyDigest } from "@/lib/digest";
 import { LANES, LANE_LABELS } from "@/lib/lanes";
-import { Nav } from "../nav";
 
 async function dismiss(fd: FormData) {
   "use server";
@@ -17,7 +16,6 @@ export default async function DigestPage() {
   const items = await weeklyDigest(db, user!.id);
   return (
     <main className="page">
-      <Nav />
       <h1>This week's digest</h1>
       <p className="muted"><small>Up to nine items, split by lane weight and shifted toward breaking news (score 9 or higher).</small></p>
       {!items.length && <p className="msg msg--info">Nothing yet. Add feed URLs on the Sources page; the daily feed job fills this in.</p>}

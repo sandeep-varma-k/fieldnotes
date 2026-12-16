@@ -1,5 +1,4 @@
 import { createClient } from "@/lib/supabase/server";
-import { Nav } from "./nav";
 import { SHORTCUTS, claudeLinks } from "@/lib/shortcuts";
 import { ShortcutCard } from "./shortcut-card";
 
@@ -28,7 +27,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
   return (
     <main className="page">
-      <Nav />
       <h1>Fieldnotes</h1>
       <p>Signed in as {user?.email}</p>
       <h2>Open Claude</h2>

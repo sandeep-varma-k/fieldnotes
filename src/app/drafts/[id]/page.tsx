@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LANE_LABELS, type Lane } from "@/lib/lanes";
-import { Nav } from "../../nav";
 import { ApproveToggle } from "../approve-toggle";
 import { HotTakeToggle } from "../hot-take-toggle";
 import { discard, toggleApproval, toggleHotTake } from "../actions";
@@ -20,7 +19,6 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
 
   return (
     <main className="page">
-      <Nav />
       <h1>Draft</h1>
       <div className="card">
         <div className="card__meta">

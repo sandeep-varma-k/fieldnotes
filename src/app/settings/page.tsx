@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { LANES, LANE_LABELS } from "@/lib/lanes";
 import { parseSettingsForm } from "@/lib/settings-form";
 import type { PostingConfig } from "@/lib/schedule";
-import { Nav } from "../nav";
 
 async function save(fd: FormData) {
   "use server";
@@ -30,7 +29,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <main className="page">
-      <Nav />
       <h1>Settings</h1>
       {saved && <p role="status" className="msg msg--ok">Saved.</p>}
       {error && <p role="alert" className="msg msg--error">{error}</p>}

@@ -1,7 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { usageFor, usageOf } from "@/lib/usage";
 import { LANE_LABELS, type Lane } from "@/lib/lanes";
-import { Nav } from "../nav";
 
 export default async function EntriesPage() {
   const db = await createClient();
@@ -11,7 +10,6 @@ export default async function EntriesPage() {
 
   return (
     <main className="page">
-      <Nav />
       <h1>Entries</h1>
       {!entries?.length && <p className="msg msg--info">No entries yet. Tell Claude an experience or idea.</p>}
       {entries?.map((e) => {

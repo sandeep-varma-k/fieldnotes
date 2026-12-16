@@ -2,7 +2,6 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { LANES, LANE_LABELS, type Lane } from "@/lib/lanes";
 import { STARTER_SOURCES } from "@/lib/starter-sources";
-import { Nav } from "../nav";
 
 function cleanUrl(v: FormDataEntryValue | null): string | null {
   const s = String(v ?? "").trim();
@@ -44,7 +43,6 @@ export default async function SourcesPage() {
   const { data: sources } = await db.from("sources").select("*").order("lane").order("name");
   return (
     <main className="page">
-      <Nav />
       <h1>Sources</h1>
       <p className="muted"><small>The daily job skips sources with no feed URL. Paste each feed URL and confirm it works.</small></p>
       {!sources?.length && <form action={seed}><button type="submit" className="btn--primary">Add the starter sources</button></form>}

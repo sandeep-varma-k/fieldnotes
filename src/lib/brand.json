@@ -1,0 +1,25 @@
+{
+  "default": "field",
+  "name": "Fieldnotes",
+  "tagline": "Private journal and idea bank",
+  "brands": {
+    "field": {
+      "label": "Field green",
+      "mood": "Calm, grounded, notebook-on-a-desk",
+      "light": { "primary": "#1f6b4a", "primaryHover": "#17553a", "onPrimary": "#ffffff", "link": "#1a6644", "bg": "#f4f7f3", "surface2": "#e8efe8", "border": "#d0dacf", "tint": "#e3f0e8" },
+      "dark":  { "primary": "#6fcf9f", "primaryHover": "#8fe0b6", "onPrimary": "#06210f", "link": "#8fe0b6", "bg": "#0e1411", "surface": "#161d19", "surface2": "#202a24", "border": "#2c3830", "tint": "#173325" }
+    },
+    "ink": {
+      "label": "Ink indigo",
+      "mood": "Editorial, focused, fountain-pen",
+      "light": { "primary": "#3b3fb8", "primaryHover": "#2e3291", "onPrimary": "#ffffff", "link": "#3438a8", "bg": "#f6f6fb", "surface2": "#ececf7", "border": "#d6d7ea", "tint": "#e8e9fb" },
+      "dark":  { "primary": "#a3a8ff", "primaryHover": "#bcc0ff", "onPrimary": "#0e1030", "link": "#b4b8ff", "bg": "#0f1018", "surface": "#171925", "surface2": "#212436", "border": "#2e3248", "tint": "#1d2048" }
+    },
+    "clay": {
+      "label": "Clay terracotta",
+      "mood": "Warm, human, paper-and-pencil",
+      "light": { "primary": "#b4472a", "primaryHover": "#923820", "onPrimary": "#ffffff", "link": "#a53f23", "bg": "#faf6f1", "surface2": "#f2ebe2", "border": "#e2d6c8", "tint": "#f9e6de" },
+      "dark":  { "primary": "#ff9a7a", "primaryHover": "#ffb399", "onPrimary": "#2a0f07", "link": "#ffb399", "bg": "#15110e", "surface": "#1e1814", "surface2": "#2a221c", "border": "#3a2f27", "tint": "#3a1f16" }
+    }
+  }
+}

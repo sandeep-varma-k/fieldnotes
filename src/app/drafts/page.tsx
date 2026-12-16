@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { LANE_LABELS, type Lane } from "@/lib/lanes";
-import { Nav } from "../nav";
 import { ApproveToggle } from "./approve-toggle";
 import { HotTakeToggle } from "./hot-take-toggle";
 import { ScheduledList } from "./scheduled-list";
@@ -41,7 +40,6 @@ export default async function DraftsPage() {
 
   return (
     <main className="page">
-      <Nav />
       <h1>Drafts</h1>
 
       <h2>Needs review ({review.length})</h2>

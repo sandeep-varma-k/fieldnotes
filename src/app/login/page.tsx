@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { Wordmark } from "../logo";
 
 async function signIn(formData: FormData) {
   "use server";
@@ -16,7 +17,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error } = await searchParams;
   return (
     <main className="page page--narrow">
-      <h1>Fieldnotes</h1>
+      <div className="login-brand"><Wordmark size={48} tagline /></div>
+      <h1 className="sr-only">Sign in to Fieldnotes</h1>
       <form action={signIn} className="form-stack">
         <input name="email" type="email" placeholder="Email" aria-label="Email" required autoComplete="username" />
         <input name="password" type="password" placeholder="Password" aria-label="Password" required autoComplete="current-password" />
