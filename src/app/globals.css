@@ -395,3 +395,9 @@ details > p { padding: 0 var(--space-3); }
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Login method tabs */
+.auth-tabs { display: flex; gap: var(--space-1); margin-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
+.auth-tabs__link { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-3); color: var(--text-muted); text-decoration: none; font-weight: 500; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.auth-tabs__link:hover { color: var(--text); }
+.auth-tabs__link[aria-current="page"] { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }

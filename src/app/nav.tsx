@@ -13,6 +13,7 @@ const ICONS: Record<string, ReactNode> = {
   sources: <><path d="M5 19a1 1 0 1 0 0 .01" /><path d="M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14" /></>,
   aliases: <><circle cx="9" cy="9" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 6.5a3 3 0 0 1 0 5.5M18 19a5 5 0 0 0-2.5-4.3" /></>,
   settings: <><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" /></>,
+  invites: <><path d="M4 7h16v11H4z" /><path d="m4 8 8 6 8-6" /></>,
   more: <><circle cx="6" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="18" cy="12" r="1.2" /></>,
 };
 const Icon = ({ name }: { name: string }) => (
@@ -29,6 +30,7 @@ const MAIN: Item[] = [
 const MORE: Item[] = [
   { href: "/sources", label: "Sources", icon: "sources" },
   { href: "/aliases", label: "Aliases", icon: "aliases" },
+  { href: "/invites", label: "Invites", icon: "invites" },
   { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
