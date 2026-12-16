@@ -11,6 +11,7 @@ const ERRORS: Record<string, string> = {
   weak: "Password must be at least 8 characters.",
   invite: "This invite is invalid, expired or already used. Ask the owner for a new one.",
   send: "Could not send the email. Wait a minute and try again.",
+  limit: "Too many emails sent recently (Supabase limits this to a few per hour). Sign in with your password, or try again later.",
   link: "That link is invalid or has expired. Request a new one.",
 };
 

@@ -59,6 +59,7 @@ export async function sendCode(formData: FormData) {
     options: { emailRedirectTo: await confirmUrl(), shouldCreateUser: false },
   });
   // Same answer whether or not the email has an account, so this cannot be used to probe for accounts.
+  if (error?.code === "over_email_send_rate_limit") back({ mode: "code", error: "limit" });
   if (error && (error.status === 429 || (error.status ?? 500) >= 500)) back({ mode: "code", error: "send" });
   back({ mode: "code", notice: "sent", email });
 }
