@@ -60,14 +60,5 @@ export async function sendCode(formData: FormData) {
   });
   // Same answer whether or not the email has an account, so this cannot be used to probe for accounts.
   if (error && (error.status === 429 || (error.status ?? 500) >= 500)) back({ mode: "code", error: "send" });
-  back({ mode: "code", step: "verify", email });
-}
-
-export async function verifyCode(formData: FormData) {
-  const email = field(formData, "email");
-  const token = field(formData, "token").replace(/\s/g, "");
-  const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-  if (error) back({ mode: "code", step: "verify", email, error: "code" });
-  redirect("/");
+  back({ mode: "code", notice: "sent", email });
 }

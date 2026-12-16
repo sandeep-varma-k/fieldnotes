@@ -8,10 +8,10 @@ Phase 1 (foundation), Phase 2 (bank, aliases, usage weights, MCP connector at `/
 
 ## Setup
 
-1. Create a new Supabase project. In Auth settings, keep **Allow new users to sign up** and the **Email** provider on (sign-ups are still invite only: migration 0006 puts a trigger on `auth.users` that rejects any sign-up without a valid invite). Then in Auth > URL Configuration set the Site URL to your `APP_BASE_URL` and add `<APP_BASE_URL>/auth/confirm` (and `http://localhost:3050/auth/confirm` for local dev) to the Redirect URLs. For the email code, edit the **Magic Link** template (Auth > Emails) to include `{{ .Token }}` next to the link. Supabase's built-in mailer is heavily rate limited, so set up custom SMTP for real use.
+1. Create a new Supabase project. In Auth settings, keep **Allow new users to sign up** and the **Email** provider on (sign-ups are still invite only: migration 0006 puts a trigger on `auth.users` that rejects any sign-up without a valid invite). Then in Auth > URL Configuration set the Site URL to your `APP_BASE_URL` and add `<APP_BASE_URL>/auth/confirm` (and `http://localhost:3050/auth/confirm` for local dev) to the Redirect URLs. Supabase's built-in mailer is heavily rate limited, so set up custom SMTP for real use.
 2. Apply `supabase/migrations/0001_init.sql` (SQL editor or `supabase db push`).
 3. `cp .env.example .env.local` and fill in the Phase 1 values.
-4. `npm install && npm run dev`, create your own account first at `/login?mode=signup` (the first account needs no invite and becomes the owner), then use the **Invites** page to invite anyone else. Sign in with a password, sign in with a password, or use **Email code** (a magic link plus a 6-digit code). The home page lists each table with its row count as a check.
+4. `npm install && npm run dev`, create your own account first at `/login?mode=signup` (the first account needs no invite and becomes the owner), then use the **Invites** page to invite anyone else. Sign in with a password, sign in with a password, or use **Email link** (a one-click magic link; open it in the same browser you requested it from). The home page lists each table with its row count as a check.
 
 Missing required environment variables raise a clear error naming the variable. Secrets are never committed.
 
