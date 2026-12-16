@@ -13,12 +13,20 @@ async function dismiss(fd: FormData) {
 export default async function DigestPage() {
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
-  const items = await weeklyDigest(db, user!.id);
+  let items: Awaited<ReturnType<typeof weeklyDigest>> = [];
+  let failure: string | null = null;
+  try {
+    items = await weeklyDigest(db, user!.id);
+  } catch (e) {
+    console.error("digest page failed", e);
+    failure = e instanceof Error ? e.message : "Unknown error";
+  }
   return (
     <main className="page">
       <h1>This week's digest</h1>
       <p className="muted"><small>Up to nine items, split by lane weight and shifted toward breaking news (score 9 or higher).</small></p>
-      {!items.length && <p className="msg msg--info">Nothing yet. Add feed URLs on the Sources page; the daily feed job fills this in.</p>}
+      {failure && <p role="alert" className="msg msg--error">Couldn't load the digest. {failure}</p>}
+      {!failure && !items.length && <p className="msg msg--info">Nothing yet. Add feed URLs on the Sources page; the daily feed job fills this in.</p>}
       {LANES.map((l) => {
         const rows = items.filter((i) => i.lane === l);
         if (!rows.length) return null;
