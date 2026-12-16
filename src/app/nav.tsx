@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/digest", label: "Digest" },
   { href: "/sources", label: "Sources" },
   { href: "/aliases", label: "Aliases" },
+  { href: "/invites", label: "Invites" },
   { href: "/settings", label: "Settings" },
 ];
 

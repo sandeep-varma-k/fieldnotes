@@ -1,21 +1,22 @@
 import Link from "next/link";
+import { findOpenInvite } from "@/lib/invites";
 import { sendCode, signIn, signUp, verifyCode } from "./actions";
 
-type Params = { mode?: string; step?: string; email?: string; error?: string; notice?: string };
+type Params = { invite?: string; mode?: string; step?: string; email?: string; error?: string; notice?: string };
 
 const ERRORS: Record<string, string> = {
   signin: "Sign-in failed. Check your email and password.",
   unconfirmed: "Confirm your email first. Use the link we sent when you created the account.",
-  signup: "Could not create the account. Try again, or sign in if you already have one.",
   weak: "Password must be at least 8 characters.",
-  disabled: "New accounts are turned off for this app.",
+  invite: "This invite is invalid, expired or already used. Ask the owner for a new one.",
   send: "Could not send the email. Wait a minute and try again.",
   code: "That code is wrong or has expired. Check the latest email, or request a new one.",
   link: "That link is invalid or has expired. Request a new one.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Params> }) {
-  const { mode: rawMode, step, email = "", error, notice } = await searchParams;
+  const { invite = "", mode: rawMode, step, email = "", error, notice } = await searchParams;
+  const open = invite ? await findOpenInvite(invite) : null;
   const mode = rawMode === "signup" || rawMode === "code" ? rawMode : "signin";
 
   return (
@@ -39,10 +40,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </form>
       )}
 
-      {mode === "signup" && (
+      {mode === "signup" && !open && (
+        <p role="status" className="msg msg--info">Fieldnotes is invite only. If you know the owner, ask them for an invite link.</p>
+      )}
+      {mode === "signup" && open && (
         <form action={signUp} className="form-stack">
-          <input name="email" type="email" placeholder="Email" aria-label="Email" required autoComplete="email" />
-          <input name="password" type="password" placeholder="Password (8+ characters)" aria-label="Password" required minLength={8} autoComplete="new-password" />
+          <input type="hidden" name="invite" value={invite} />
+          <input name="email" type="email" aria-label="Email" required autoComplete="email" defaultValue={open.email} readOnly />
+          <input name="password" type="password" placeholder="Choose a password (8+ characters)" aria-label="Password" required minLength={8} autoComplete="new-password" />
           <button type="submit" className="btn--primary">Create account</button>
         </form>
       )}

@@ -33,15 +33,19 @@ export async function signIn(formData: FormData) {
 export async function signUp(formData: FormData) {
   const email = field(formData, "email");
   const password = String(formData.get("password") ?? "");
-  if (password.length < 8) back({ mode: "signup", error: "weak" });
+  const invite = field(formData, "invite");
+  const keep = { mode: "signup", invite };
+  if (!invite) back({ mode: "signup", error: "invite" });
+  if (password.length < 8) back({ ...keep, error: "weak" });
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: await confirmUrl() },
+    // The database trigger accepts the sign-up only if this token matches an open invite for this email.
+    options: { emailRedirectTo: await confirmUrl(), data: { invite_token: invite } },
   });
-  if (error) back({ mode: "signup", error: error.code === "weak_password" ? "weak" : error.code === "signup_disabled" ? "disabled" : "signup" });
+  if (error) back({ ...keep, error: error.code === "weak_password" ? "weak" : "invite" });
   // Email confirmation off: a session already exists. On: ask the user to confirm.
   if (data.session) redirect("/");
   back({ notice: "confirm", email });
@@ -52,9 +56,10 @@ export async function sendCode(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: await confirmUrl() },
+    options: { emailRedirectTo: await confirmUrl(), shouldCreateUser: false },
   });
-  if (error) back({ mode: "code", error: error.code === "signup_disabled" || error.code === "otp_disabled" ? "disabled" : "send" });
+  // Same answer whether or not the email has an account, so this cannot be used to probe for accounts.
+  if (error && (error.status === 429 || (error.status ?? 500) >= 500)) back({ mode: "code", error: "send" });
   back({ mode: "code", step: "verify", email });
 }
 
