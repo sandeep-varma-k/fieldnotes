@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 
 // Routes that authenticate themselves (secret headers) rather than by owner session.
-const PUBLIC_PREFIXES = ["/login", "/auth/confirm", "/api/mcp", "/api/cron", "/manifest.webmanifest", "/apple-icon.png", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"];
+const PUBLIC_PREFIXES = ["/login", "/auth/confirm", "/api/mcp", "/api/cron", "/manifest.webmanifest", "/sw.js", "/offline", "/apple-icon.png", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

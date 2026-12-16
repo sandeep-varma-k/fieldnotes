@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import cfg from "@/lib/brand.json";
 import { Nav } from "./nav";
+import { RegisterServiceWorker } from "./pwa";
 import "./globals.css";
 import "./brand.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-brand={brandId}>
       <body>
+        <RegisterServiceWorker />
         <Nav />
         {children}
       </body>

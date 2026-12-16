@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { LANES, LANE_LABELS } from "@/lib/lanes";
 import { parseSettingsForm } from "@/lib/settings-form";
 import type { PostingConfig } from "@/lib/schedule";
+import { InstallApp } from "../pwa";
 
 async function save(fd: FormData) {
   "use server";
@@ -32,6 +33,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <h1>Settings</h1>
       {saved && <p role="status" className="msg msg--ok">Saved.</p>}
       {error && <p role="alert" className="msg msg--error">{error}</p>}
+      <section className="card">
+        <h2>Install app</h2>
+        <InstallApp />
+      </section>
       <form action={save} className="card">
         <h2>Lane weights</h2>
         <p className="muted"><small>Higher means more of the weekly digest. Delivery and people leadership carry the most by default.</small></p>
