@@ -34,8 +34,9 @@ As of 2026-12-23. Sections 1 to 3 describe commit `583dde6`; the Status column n
 | Check | Result | Meaning |
 | --- | --- | --- |
 | Vercel projects in the one visible team | No Fieldnotes project | Theory: not deployed yet, or hosted elsewhere |
-| Supabase table list for the project in `.mcp.json` | Failed, password authentication error | Live schema and row counts unknown |
-| Supabase security advisors | Failed, "project is hibernated" | Theory: the project needs to be woken or restored |
+| Supabase database | Was hibernated; woke after a read request | It may hibernate again when idle (theory) |
+| Migrations | 0001 to 0007 applied | |
+| Data | 1 account, 0 entries, 0 drafts | |
 
 ## 3. Bugs and gaps found while mapping (from code, not reproduced)
 
@@ -47,6 +48,7 @@ As of 2026-12-23. Sections 1 to 3 describe commit `583dde6`; the Status column n
 | B4 | Connector and feed, suggest, nudge jobs serve only the owner, and the web app cannot create entries or drafts | Invited users have no way to add content | M to L | Open |
 | B5 | `/invites` renders the navigation twice (page and layout) | Duplicate nav on that page | S | Fixed 2026-12-23, not yet run live |
 | B6 | `#` is escaped before posting (`escapeCommentary`) | Theory: hashtags publish as plain text, not links. Test with a real post | S | Open |
+| B7 | No table permissions for signed-in users or the server on the live database | Pages, connector and jobs could not read or write any table | S | Fixed 2026-12-23 (migration 0007, applied live) |
 
 ## 4. What is easy to add
 
@@ -54,7 +56,7 @@ Sizes: S is one or two files with no schema change. M is a new screen or tool, p
 
 | Priority | Addition | Why | Size | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Deploy, wake the database, make one real test post | Everything below depends on a working live app | S to M (needs your accounts) | Open |
+| 1 | Deploy and make one real test post | Everything below depends on a working live app | S to M (needs your accounts) | Open |
 | 2 | Fix B1, B2, B3, B5 | Small and avoids visible failures | S | Fixed 2026-12-23, not yet run live |
 | 3 | `list_drafts` connector tool | "What is waiting for review?" currently has no answer by voice | S | Open |
 | 4 | Show suggested topics on Home or Digest | Data already exists | S | Open |
