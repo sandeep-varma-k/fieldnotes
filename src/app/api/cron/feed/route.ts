@@ -11,6 +11,7 @@ export const maxDuration = 60;
 
 const PER_SOURCE = 8;
 const MAX_NEW = 40; // keeps the AI step and the job light on Vercel Hobby
+const URL_BATCH = 25;
 const MAX_AGE_MS = 7 * 86400_000;
 
 const norm = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -38,10 +39,18 @@ async function run() {
   const candidates = fetched.flat();
   if (candidates.length === 0) return { sources: sources?.length ?? 0, stored: 0, failures };
 
-  // Drop duplicates: by URL against the database, and by normalized title within this batch.
-  const { data: existing } = await db.from("digest_items").select("url, title").eq("user_id", userId).gte("fetched_at", new Date(Date.now() - 30 * 86400_000).toISOString());
-  const seenUrls = new Set((existing ?? []).map((e) => e.url));
-  const seenTitles = new Set((existing ?? []).map((e) => norm(e.title)));
+  // Drop duplicates: by URL against everything stored (URLs are unique forever, and a feed
+  // can repeat an old or undated item), and by normalized title against the last 30 days.
+  const urls = [...new Set(candidates.map((c) => c.url))];
+  const seenUrls = new Set<string>();
+  for (let i = 0; i < urls.length; i += URL_BATCH) { // batched to keep the query string short
+    const { data: hits, error: ue } = await db.from("digest_items").select("url").eq("user_id", userId).in("url", urls.slice(i, i + URL_BATCH));
+    if (ue) throw new Error(ue.message);
+    hits?.forEach((h) => seenUrls.add(h.url));
+  }
+  const { data: recent, error: te } = await db.from("digest_items").select("title").eq("user_id", userId).gte("fetched_at", new Date(Date.now() - 30 * 86400_000).toISOString());
+  if (te) throw new Error(te.message);
+  const seenTitles = new Set((recent ?? []).map((e) => norm(e.title)));
   const fresh = candidates.filter((c) => {
     const t = norm(c.title);
     if (seenUrls.has(c.url) || seenTitles.has(t)) return false;

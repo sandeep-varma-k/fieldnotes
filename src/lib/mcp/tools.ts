@@ -4,6 +4,7 @@ import { assertNoLeaks, resolveAlias } from "@/lib/aliases";
 import { usageFor, usageOf } from "@/lib/usage";
 import { weeklyDigest } from "@/lib/digest";
 import { lowUsageEntries } from "@/lib/entries";
+import { MAX_POST_LENGTH, tooLongMessage } from "@/lib/linkedin";
 
 export type Ctx = { db: SupabaseClient; userId: string };
 type Args = Record<string, unknown>;
@@ -13,6 +14,7 @@ const SAFETY =
   "Never call anything that approves, schedules or publishes a draft; only the owner does that in the web app. ";
 const ALIAS_RULE =
   "Before saving any text that mentions a person, employer, team or project, call resolve_alias for each name and use the alias in the text. The server rejects text that still contains a known real name. ";
+const LENGTH_RULE = `A LinkedIn post can be at most ${MAX_POST_LENGTH} characters; the server rejects longer ones. `;
 const VOICE =
   "Voice: professional with light, self-aware humor, never at the expense of a person, team or employer. Build the post around a story or incident from the owner's experience: open with the moment, say what happened, give the one lasting lesson. Short by default. End with one call to action (a question inviting the reader's experience, or a pointer to the blog post). Use specifics from the bank (what was decided, what resulted). When a news item is the hook, write about the durable principle, not the headline. Generalize employers, exact dollar figures and product names; flag unusually identifiable incidents to the owner before saving. ";
 
@@ -174,7 +176,7 @@ export const TOOLS: Tool[] = [
   {
     name: "save_draft",
     description:
-      "Save a finished LinkedIn draft with status needs_review. The owner reviews and approves it in the web app. " + SAFETY + ALIAS_RULE + VOICE +
+      "Save a finished LinkedIn draft with status needs_review. The owner reviews and approves it in the web app. " + SAFETY + ALIAS_RULE + LENGTH_RULE + VOICE +
       "entries_used lists the bank entries the post draws on, each with a weight from 0 to 1 for how much of the entry it uses. Set digest_item_id when the post came from a saved topic. hot_take publishes faster; only set it when the owner asks.",
     inputSchema: {
       type: "object",
@@ -197,6 +199,8 @@ export const TOOLS: Tool[] = [
       await assertNoLeaks(ctx.db, ctx.userId, body);
       const output = str(a, "output", false) ?? "linkedin";
       if (!["linkedin", "blog"].includes(output)) throw new Error("output must be linkedin or blog");
+      const tooLong = output === "linkedin" ? tooLongMessage(body) : null;
+      if (tooLong) throw new Error(`Not saved: ${tooLong}`);
       const used = (Array.isArray(a.entries_used) ? a.entries_used : []) as { entry_id?: unknown; weight?: unknown }[];
       const links = used.map((u) => {
         const id = String(u.entry_id ?? "");
@@ -225,6 +229,11 @@ export const TOOLS: Tool[] = [
         if (links.length) {
           const l = await ctx.db.from("draft_entries").insert(links.map((x) => ({ user_id: ctx.userId, draft_id: draft.id, ...x })));
           ok(l.error, "link entries");
+        }
+        if (digestId) {
+          // So the topic stops coming back in the digest and suggestions.
+          const u = await ctx.db.from("digest_items").update({ state: "used" }).eq("id", digestId).eq("user_id", ctx.userId);
+          ok(u.error, "mark topic used");
         }
       } catch (e) {
         await ctx.db.from("drafts").delete().eq("id", draft.id); // cascades; keeps the save all-or-nothing
@@ -261,7 +270,7 @@ export const TOOLS: Tool[] = [
   {
     name: "update_draft",
     description:
-      "Save a revised body as a new version of a draft. If the draft was approved or scheduled, it returns to needs_review and loses its slot, so tell the owner to re-approve. " + SAFETY + ALIAS_RULE + VOICE,
+      "Save a revised body as a new version of a draft. If the draft was approved or scheduled, it returns to needs_review and loses its slot, so tell the owner to re-approve. " + SAFETY + ALIAS_RULE + LENGTH_RULE + VOICE,
     inputSchema: { type: "object", required: ["id", "body"], properties: { id: { type: "string" }, body: { type: "string" } } },
     run: async (ctx, a) => {
       const id = str(a, "id")!;
@@ -271,6 +280,8 @@ export const TOOLS: Tool[] = [
       const { data: d, error } = await ctx.db.from("drafts").select("*").eq("id", id).eq("user_id", ctx.userId).single();
       ok(error, "draft lookup");
       if (d.status === "published" || d.status === "discarded") throw new Error(`A ${d.status} draft cannot be edited`);
+      const tooLong = d.output === "linkedin" ? tooLongMessage(body) : null;
+      if (tooLong) throw new Error(`Not saved: ${tooLong}`);
       const version = d.current_version + 1;
       const v = await ctx.db.from("draft_versions").insert({ user_id: ctx.userId, draft_id: id, version, body });
       ok(v.error, "save version");

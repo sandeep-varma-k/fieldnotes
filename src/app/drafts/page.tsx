@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { LANE_LABELS, type Lane } from "@/lib/lanes";
+import { tooLongMessage } from "@/lib/linkedin";
 import { ApproveToggle } from "./approve-toggle";
 import { HotTakeToggle } from "./hot-take-toggle";
 import { ScheduledList } from "./scheduled-list";
 import { discard, reschedule, swap, toggleApproval, toggleHotTake } from "./actions";
 
 type Slot = { id: string; scheduled_at: string; publish_status: string; error: string | null; published_at: string | null };
-type Row = { id: string; body: string; lane: Lane; status: string; hot_take: boolean; current_version: number; queue_slots: Slot[] };
+type Row = { id: string; body: string; lane: Lane; status: string; hot_take: boolean; current_version: number; output: string; queue_slots: Slot[] };
 
 export default async function DraftsPage() {
   const db = await createClient();
@@ -18,6 +19,7 @@ export default async function DraftsPage() {
   const tz = s?.timezone ?? "America/New_York";
   const when = (iso: string) => new Date(iso).toLocaleString("en-US", { timeZone: tz, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const rows = (data ?? []) as Row[];
+  const tooLong = (d: Row) => (d.output === "linkedin" ? tooLongMessage(d.body) : null);
   const slotOf = (d: Row, st: string) => d.queue_slots.find((q) => q.publish_status === st);
 
   const review = rows.filter((d) => d.status === "needs_review");
@@ -47,8 +49,9 @@ export default async function DraftsPage() {
       {review.map((d) => (
         <article key={d.id} className="card">
           <Meta d={d} status="needs_review" /><p className="card__body"><Preview d={d} /></p>
+          {tooLong(d) && <p className="msg msg--error">{tooLong(d)}</p>}
           <div className="row">
-            <ApproveToggle id={d.id} checked={false} action={toggleApproval} />
+            <ApproveToggle id={d.id} checked={false} action={toggleApproval} disabled={!!tooLong(d)} />
             <HotTakeToggle id={d.id} checked={d.hot_take} action={toggleHotTake} />
             <form action={discard}><input type="hidden" name="id" value={d.id} /><button type="submit" className="btn--danger">Discard</button></form>
           </div>

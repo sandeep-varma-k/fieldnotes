@@ -3,7 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
 import { isOwner } from "@/lib/invites";
-import { Nav } from "../nav";
 import { createInvite, revokeInvite } from "./actions";
 
 type Row = { id: string; email: string; created_at: string; expires_at: string; used_at: string | null; revoked_at: string | null };
@@ -29,7 +28,6 @@ export default async function InvitesPage({ searchParams }: { searchParams: Prom
 
   return (
     <main className="page">
-      <Nav />
       <h1>Invites</h1>
       <p className="muted"><small>Fieldnotes is invite only. Create an invite for someone you know, then send them the link yourself. Each link works once, for that email only, and expires after 7 days.</small></p>
 

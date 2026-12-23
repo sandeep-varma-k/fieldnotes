@@ -55,6 +55,12 @@ export function escapeCommentary(text: string): string {
 
 export const MAX_POST_LENGTH = 3000;
 
+/** A message the owner or Claude can act on when a post is over the limit, else null. */
+export function tooLongMessage(body: string): string | null {
+  if (body.length <= MAX_POST_LENGTH) return null;
+  return `Post is ${body.length} characters; LinkedIn allows ${MAX_POST_LENGTH}. Shorten it by at least ${body.length - MAX_POST_LENGTH}.`;
+}
+
 /** Create a text post as the member. Returns the post id. */
 export async function createTextPost(accessToken: string, memberId: string, body: string): Promise<string> {
   if (body.length > MAX_POST_LENGTH) throw new LinkedInError(`Post is ${body.length} characters; LinkedIn allows ${MAX_POST_LENGTH}`, null, false);

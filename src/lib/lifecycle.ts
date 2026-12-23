@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { assignSlot, type PostingConfig } from "./schedule";
+import { tooLongMessage } from "./linkedin";
 
 type Db = SupabaseClient;
 
@@ -18,10 +19,12 @@ async function planSlot(db: Db, userId: string, hotTake: boolean, excludeSlotId?
 
 /** Tick the checkbox: needs_review -> scheduled, with the next open slot. */
 export async function approveDraft(db: Db, userId: string, draftId: string): Promise<Date> {
-  const { data: draft } = await db.from("drafts").select("id, status, hot_take, output").eq("id", draftId).eq("user_id", userId).maybeSingle();
+  const { data: draft } = await db.from("drafts").select("id, status, hot_take, output, body").eq("id", draftId).eq("user_id", userId).maybeSingle();
   if (!draft) throw new Error("Draft not found");
   if (draft.status !== "needs_review") throw new Error(`Only drafts in needs_review can be approved (this one is ${draft.status})`);
   if (draft.output !== "linkedin") throw new Error("Only LinkedIn drafts can be scheduled in version one");
+  const tooLong = tooLongMessage(draft.body);
+  if (tooLong) throw new Error(tooLong);
   const when = await planSlot(db, userId, draft.hot_take);
   // Claim the draft first so a double click cannot create two slots.
   const { data: claimed } = await db.from("drafts").update({ status: "scheduled" }).eq("id", draftId).eq("status", "needs_review").select("id");
@@ -52,12 +55,20 @@ export async function unapproveDraft(db: Db, userId: string, draftId: string) {
 
 /** Discard: releases entry weights (discarded drafts count for nothing) and any slot. */
 export async function discardDraft(db: Db, userId: string, draftId: string) {
-  const { data: draft } = await db.from("drafts").select("status").eq("id", draftId).eq("user_id", userId).maybeSingle();
+  const { data: draft } = await db.from("drafts").select("status, digest_item_id").eq("id", draftId).eq("user_id", userId).maybeSingle();
   if (!draft) throw new Error("Draft not found");
   if (draft.status === "published") throw new Error("A published draft cannot be discarded");
   await assertNotPublishing(db, draftId);
   await db.from("queue_slots").delete().eq("draft_id", draftId).in("publish_status", ["pending", "failed"]);
   await db.from("drafts").update({ status: "discarded" }).eq("id", draftId);
+  if (draft.digest_item_id) await releaseTopic(db, userId, draft.digest_item_id);
+}
+
+/** A topic whose drafts were all discarded goes back into the digest. */
+async function releaseTopic(db: Db, userId: string, digestItemId: string) {
+  const { data, error } = await db.from("drafts").select("id").eq("user_id", userId).eq("digest_item_id", digestItemId).neq("status", "discarded").limit(1);
+  if (error || data?.length) return;
+  await db.from("digest_items").update({ state: "new" }).eq("id", digestItemId).eq("user_id", userId).eq("state", "used");
 }
 
 /** After a failed publish: drop the failed slot and assign a fresh one. */

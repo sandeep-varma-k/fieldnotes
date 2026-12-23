@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LANE_LABELS, type Lane } from "@/lib/lanes";
+import { tooLongMessage } from "@/lib/linkedin";
 import { ApproveToggle } from "../approve-toggle";
 import { HotTakeToggle } from "../hot-take-toggle";
 import { discard, toggleApproval, toggleHotTake } from "../actions";
@@ -17,6 +18,8 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
     db.from("draft_entries").select("weight, entries(id, raw_text, entry_date)").eq("draft_id", id),
   ]);
 
+  const tooLong = draft.output === "linkedin" ? tooLongMessage(draft.body) : null;
+
   return (
     <main className="page">
       <h1>Draft</h1>
@@ -31,9 +34,10 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
         <p className="pre card__body">{draft.body}</p>
       </div>
 
+      {draft.status === "needs_review" && tooLong && <p className="msg msg--error">{tooLong}</p>}
       {draft.status === "needs_review" && (
         <div className="row">
-          <ApproveToggle id={draft.id} checked={false} action={toggleApproval} />
+          <ApproveToggle id={draft.id} checked={false} action={toggleApproval} disabled={!!tooLong} />
           <form action={discard}><input type="hidden" name="id" value={draft.id} /><button type="submit" className="btn--danger">Discard</button></form>
         </div>
       )}

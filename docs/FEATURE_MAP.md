@@ -1,6 +1,6 @@
 # Fieldnotes feature map
 
-As of 2026-12-23, commit `583dde6`. Update the Status column as things change.
+As of 2026-12-23. Sections 1 to 3 describe commit `583dde6`; the Status column notes later fixes. Update it as things change.
 
 **How to read this:** "Code" means read in this repository. It does not mean tested against the live services. "Vendor claim" means taken from a vendor or comparison blog and not checked. "Theory" means a likely explanation that has not been tested.
 
@@ -41,11 +41,11 @@ As of 2026-12-23, commit `583dde6`. Update the Status column as things change.
 
 | ID | Issue | Effect | Size | Status |
 | --- | --- | --- | --- | --- |
-| B1 | Nothing marks a digest item `used` | A topic you already wrote about keeps coming back in the digest and suggestions | S | Open |
-| B2 | Post length (3,000) is checked only at publish time | An over-long draft can be approved, then fails on its slot | S | Open |
-| B3 | Feed dedupe looks back 30 days, but URLs are unique forever | An undated feed item seen again after 30 days makes the whole day's insert fail | S | Open |
+| B1 | Nothing marks a digest item `used` | A topic you already wrote about keeps coming back in the digest and suggestions | S | Fixed 2026-12-23, not yet run live |
+| B2 | Post length (3,000) is checked only at publish time | An over-long draft can be approved, then fails on its slot | S | Fixed 2026-12-23, not yet run live |
+| B3 | Feed dedupe looks back 30 days, but URLs are unique forever | An undated feed item seen again after 30 days makes the whole day's insert fail | S | Fixed 2026-12-23, not yet run live |
 | B4 | Connector and feed, suggest, nudge jobs serve only the owner, and the web app cannot create entries or drafts | Invited users have no way to add content | M to L | Open |
-| B5 | `/invites` renders the navigation twice (page and layout) | Duplicate nav on that page | S | Open |
+| B5 | `/invites` renders the navigation twice (page and layout) | Duplicate nav on that page | S | Fixed 2026-12-23, not yet run live |
 | B6 | `#` is escaped before posting (`escapeCommentary`) | Theory: hashtags publish as plain text, not links. Test with a real post | S | Open |
 
 ## 4. What is easy to add
@@ -55,7 +55,7 @@ Sizes: S is one or two files with no schema change. M is a new screen or tool, p
 | Priority | Addition | Why | Size | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Deploy, wake the database, make one real test post | Everything below depends on a working live app | S to M (needs your accounts) | Open |
-| 2 | Fix B1, B2, B3, B5 | Small and avoids visible failures | S | Open |
+| 2 | Fix B1, B2, B3, B5 | Small and avoids visible failures | S | Fixed 2026-12-23, not yet run live |
 | 3 | `list_drafts` connector tool | "What is waiting for review?" currently has no answer by voice | S | Open |
 | 4 | Show suggested topics on Home or Digest | Data already exists | S | Open |
 | 5 | Replace the Home "Tables" check with queue count, drafts to review, days left on the token | More useful first screen | S | Open |
