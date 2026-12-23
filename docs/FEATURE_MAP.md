@@ -48,7 +48,7 @@ As of 2026-12-23. Sections 1 to 3 describe commit `583dde6`; the Status column n
 | B4 | Connector and feed, suggest, nudge jobs serve only the owner, and the web app cannot create entries or drafts | Invited users have no way to add content | M to L | Open |
 | B5 | `/invites` renders the navigation twice (page and layout) | Duplicate nav on that page | S | Fixed 2026-12-23, not yet run live |
 | B6 | `#` is escaped before posting (`escapeCommentary`) | Theory: hashtags publish as plain text, not links. Test with a real post | S | Open |
-| B7 | No table permissions for signed-in users or the server on the live database | Pages, connector and jobs could not read or write any table | S | Fixed 2026-12-23 (migration 0007, applied live) |
+| B7 | No table permissions for signed-in users or the server on the live database | Pages, connector and jobs could not read or write any table | S | Migration 0007 applied live 2026-12-23, access not yet verified |
 
 ## 4. What is easy to add
 
